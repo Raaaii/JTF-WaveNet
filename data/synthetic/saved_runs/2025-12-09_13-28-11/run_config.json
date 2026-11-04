@@ -1,0 +1,16 @@
+{
+  "points": 4096,
+  "batch_size": 10,
+  "hist_range": [
+    -10.0,
+    10.0
+  ],
+  "hist_bins": 100,
+  "bins_rmsd": 10,
+  "bins_hist": 10,
+  "tau": 0.05,
+  "binning_mode": "soft",
+  "model_stage": "stage2",
+  "checkpoint_path": "checkpoints",
+  "timestamp": "2025-12-09T13:28:11"
+}
