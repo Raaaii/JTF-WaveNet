@@ -12,7 +12,7 @@ import numpy as np
 import tensorflow as tf
 import matplotlib.pyplot as plt
 
-from jtf_wavenet.losses.xi_momenta import XiMomentaBase
+from jtf_wavenet.losses.xi_momenta_smooth import XiMomentaBase
 
 
 def _make_synthetic_batch(batch_size: int, points: int, seed: int = 0):
