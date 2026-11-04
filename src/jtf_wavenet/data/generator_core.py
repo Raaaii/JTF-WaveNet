@@ -75,7 +75,7 @@ def create_common_aux_vars(config: dict, total_points: int, acquisition_time: tf
 # -----------------------------------------------------------------------------
 # Signal generation: water/noise/baseline all JSON-driven
 # -----------------------------------------------------------------------------
-def generate_all_signals_once(config, hf_params, nf_params, vib_params, fid_mask, window):
+def generate_all_signals_once(config, hf_params, nf_params, vib_params, fid_mask, window, return_k=False):
     acq = _acq(config)
 
     sw_hz = config["sw_hz"]
@@ -184,6 +184,8 @@ def generate_all_signals_once(config, hf_params, nf_params, vib_params, fid_mask
     hf_fid = hf_fid + noise_hf
     nf_vib_fid = nf_vib_fid + noise_nf
 
+    if return_k:
+        return hf_fid, nf_vib_fid, nf_clean_fid, times, k_val
     return hf_fid, nf_vib_fid, nf_clean_fid, times
 
 
