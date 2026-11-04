@@ -1,7 +1,7 @@
 import tensorflow as tf
 import numpy as np
 
-from base import LossComponent
+from jtf_wavenet.losses.base import LossComponent
 
 
 class XiMomentaBase(LossComponent):
