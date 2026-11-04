@@ -1,6 +1,8 @@
 checkpoints/
 checkpoints_*/
 data_proc/
+data/raw/*
+!data/raw/README.md
 outputs/
 src/jft_wavenet/data
 src/jft_wavenet/model/losses
@@ -15,7 +17,7 @@ __pycache__/
 .venv/
 venv/
 RUN_2/ 
-figures/
+/figures/
 
 # ML / checkpoints
 checkpoints/
@@ -33,5 +35,8 @@ checkpoints/
 .vscode/
 .env.example
 
-JFT_WaveNet.egg-info
+JTF_WaveNet.egg-info
 scripts/signal_func_checks/figure.py
+# Data shipped with the repo (small, needed to reproduce the figures)
+!data/synthetic/**/*.npy
+!data/experimental/**/*.npy
