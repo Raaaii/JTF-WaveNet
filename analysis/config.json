@@ -1,0 +1,185 @@
+{
+  "_readme": "ONE config for the whole analysis. 'paths' says where the shipped data (data), everything generated (outputs) and the trained checkpoints live; every other path below is written with these names, e.g. {data}/synthetic/spectra. Move a folder by changing it here only.",
+  "paths": {
+    "analysis": ".",
+    "data": "../data",
+    "outputs": "../outputs",
+    "checkpoints": "../checkpoints"
+  },
+  "synthetic": {
+    "points": 4096,
+    "stage": "stage2",
+    "sw_ppm": 1e-05,
+    "field_t": 14.1,
+    "gamma_h": 42577478.517832555,
+    "checkpoint_dir": "{checkpoints}",
+    "data_dir": "{data}/synthetic/spectra",
+    "saved_runs_dir": "{data}/synthetic/saved_runs",
+    "single_spectrum_dir": "{data}/synthetic/spectra/1.0",
+    "generator_config": "{analysis}/synthetic/generator_config.json",
+    "runs_dir": "{outputs}/synthetic/runs",
+    "out_dir": "{outputs}/synthetic",
+    "model": {
+      "filter_count": 48,
+      "blocks": 3,
+      "convolution_kernel": [
+        4,
+        2
+      ],
+      "separate_activation": true,
+      "use_dropout": false,
+      "use_custom_padding": true,
+      "scale_factor_ft": 1.0,
+      "initial_factor": 1.0
+    },
+    "fit": {
+      "group_window_hz": 100,
+      "fid_decay": 10.0
+    },
+    "figure": {
+      "ft_sw_ppm": 1.6e-05,
+      "max_spectra": 10,
+      "binning_mode": "soft",
+      "hist_range": [
+        -10.0,
+        10.0
+      ],
+      "hist_bins": 100,
+      "bins_rmsd": 10,
+      "bins_hist": 10,
+      "tau": 0.1,
+      "amplitude_rel_tol": 0.05
+    }
+  },
+  "processing": {
+    "points": 4096,
+    "stage": "stage2",
+    "acq_time_s": 2.43712,
+    "ft_decay": 1.0,
+    "checkpoint_dir": "{checkpoints}",
+    "fids_dir": "{data}/raw/experimental/organized_fids_300-329",
+    "ppm_ref_fid": "{data}/raw/experimental/organized_fids_300-329/vd300/fid_phased.fid",
+    "hf_file": "hf.fid",
+    "fid_name": "fid_phased.fid",
+    "vd_glob": "vd*",
+    "bruker_dir": "{data}/raw/experimental/bruker",
+    "phased_dir": "{data}/raw/experimental/phased_fids",
+    "experiments": [
+      300,
+      328
+    ],
+    "out_npy_dir": "{outputs}/experimental/predictions",
+    "vd_delays_sec": [
+      0.003,
+      4.003,
+      1.188,
+      3.047,
+      1.7,
+      0.353,
+      0.744,
+      2.306
+    ],
+    "model": {
+      "filter_count": 48,
+      "blocks": 3,
+      "convolution_kernel": [
+        4,
+        2
+      ],
+      "separate_activation": true,
+      "use_dropout": false,
+      "use_custom_padding": true,
+      "scale_factor_ft": 1.0,
+      "initial_factor": 0.0
+    }
+  },
+  "integration": {
+    "points": 4096,
+    "acq_time_s": 2.43712,
+    "experiment": 300,
+    "delay_index": 0,
+    "ppm_reference": "{data}/experimental/processing/spectrum.ft",
+    "fields_file": "{data}/experimental/processing/fields.txt",
+    "spectra_dir": "{data}/experimental/processing/prediction_example_300",
+    "example_predictions_dir": "{data}/experimental/processing/predictions_all_fields",
+    "decays_dir": "{data}/experimental/integration/decays",
+    "dispersion_dir": "{data}/experimental/integration/dispersion",
+    "runs_dir": "{outputs}/experimental/integration/runs",
+    "out_dir": "{outputs}/experimental/integration",
+    "decay_times_s": [
+      0.0,
+      2.5,
+      0.463,
+      1.439,
+      1.061,
+      0.741,
+      0.219,
+      1.903
+    ],
+    "experiments": [
+      300,
+      328
+    ],
+    "molecules": {
+      "alanine": {
+        "window_ppm": [
+          1.4,
+          1.6
+        ],
+        "baseline_points": 40
+      },
+      "histidine": {
+        "window_ppm": [
+          7.4,
+          7.65
+        ],
+        "baseline_points": 40
+      }
+    },
+    "figure": {
+      "fields_T": [
+        0.037,
+        1.46,
+        11.407
+      ],
+      "decay_panels": {
+        "(d)": [
+          "H-β-alanine",
+          "alanine"
+        ],
+        "(e)": [
+          "H-β-histidine",
+          "histidine"
+        ]
+      },
+      "dispersion_labels": {
+        "alanine": "H-β-alanine",
+        "histidine": "H-β-histidine"
+      },
+      "sigma_offset": -5,
+      "zoom_alanine_ppm": [
+        1.4,
+        1.6
+      ],
+      "zoom_histidine_ppm": [
+        7.4,
+        7.65
+      ]
+    }
+  },
+  "fitting": {
+    "fit_results_dir": "{data}/experimental/fitting",
+    "runs_dir": "{outputs}/experimental/fitting/runs",
+    "out_dir": "{outputs}/experimental/fitting",
+    "tables": {
+      "_readme": "The R1 tables the figure scripts read, by name, relative to the fit-results folder.",
+      "raw_150ms": "raw_210/global_fit_summary/r1_decay_fits_rp_fit_v10.csv",
+      "raw_30ms": "raw_300/global_fit_summary/r1_decay_fits_rp_fit_v10.csv",
+      "predicted_150ms": "210_predictions/global_fit_summary/r1_decay_fits_rp_fit_v10.csv",
+      "predicted_150ms_v1": "210_predictions/global_fit_summary/r1_decay_fits_rp_fit_v1.csv",
+      "predicted_30ms": "300_predictions/global_fit_summary/r1_decay_fits_rp_fit_v10.csv",
+      "predicted_30ms_v1": "300_predictions/global_fit_summary/r1_decay_fits_rp_fit_v1.csv",
+      "predicted_30ms_fix": "300_predictions/global_fit_summary/r1_decay_fits_rp_fit_v10_1.csv"
+    }
+  }
+}
