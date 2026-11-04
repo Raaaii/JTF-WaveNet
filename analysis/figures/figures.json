@@ -1,0 +1,622 @@
+{
+ "_readme": "Registry of every figure. The 'label' is the figure number in the manuscript (Fig. N = main text, Fig. SN = SI, Extra-NN = in this repository but not in the manuscript). Edit label/kind to change numbering; make_figures.py and the output names follow.",
+ "jobs": {
+  "syn_mosaic": {
+   "cwd": "analysis/synthetic",
+   "args": [
+    "4_plot_mosaic.py",
+    "--eval-run",
+    "2025-12-09_13-29-53",
+    "--save",
+    "--no-show"
+   ]
+  },
+  "syn_statistics": {
+   "cwd": "analysis/synthetic",
+   "args": [
+    "4_plot_statistics.py",
+    "--save",
+    "--no-show"
+   ]
+  },
+  "syn_single": {
+   "cwd": "analysis/synthetic",
+   "args": [
+    "4_plot_single_spectrum.py",
+    "--save",
+    "--no-show"
+   ]
+  },
+  "exp_figure": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_spectra_decays_r1.py",
+    "--save",
+    "--no-show"
+   ]
+  },
+  "exp_nmrd": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_nmrd.py",
+    "--save",
+    "--no-show"
+   ]
+  },
+  "exp_decays_pred": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_decays_per_field.py",
+    "--kind",
+    "pred"
+   ]
+  },
+  "exp_decays_raw": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_decays_per_field.py",
+    "--kind",
+    "raw"
+   ]
+  },
+  "fit_figures": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_r1_figures.py",
+    "all"
+   ]
+  },
+  "fit_decays": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_decays_per_window.py",
+    "all"
+   ]
+  },
+  "fit_decays_overview": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_decay_overview.py",
+    "--window",
+    "region_3p90_4p20"
+   ]
+  },
+  "fit_decays_overview_all": {
+   "cwd": "analysis/experimental",
+   "args": [
+    "5_plot_decay_overview.py"
+   ]
+  }
+ },
+ "figures": [
+  {
+   "label": "Fig. 3",
+   "kind": "main",
+   "group": "Synthetic data",
+   "name": "synthetic_data_evaluation",
+   "title": "Synthetic data evaluation: example spectrum with sigma band (a), normalized residuals (b), sigma calibration (c), MSE distribution (d), amplitude correlation (e)",
+   "job": "syn_mosaic",
+   "file": "2025-12-09_13-29-53_mosaic_5panel_00.svg",
+   "note": "Panels (b)-(e) are drawn from the saved synthetic data as in the paper. Panel (a) shows spectrum 00 of the saved evaluation run 2025-12-09_13-29-53; the paper shows a zoomed example that could not be identified among the saved ones. To show another example change 'file' (..._00.svg to ..._09.svg) or the run in the job 'syn_mosaic'.",
+   "lineage": "syn_mosaic",
+   "reads": "(a)-(c) data/synthetic/saved_runs/2025-12-09_13-29-53/arrays; (d) data/synthetic/spectra/*/mse.txt (1000 spectra); (e) data/synthetic/spectra/*/global_amp_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Fig. 4",
+   "kind": "main",
+   "group": "Experimental data: integration",
+   "name": "experimental_validation",
+   "title": "Experimental validation: spectra with sigma band (a-c), decay fits (d, e), R1 dispersion (f), ML vs reference R1 (g)",
+   "job": "exp_figure",
+   "file": "figure.svg",
+   "note": "The paper figure was touched up after plotting (3.5 x 5.8 in vs 3.5 x 5.5 in here).",
+   "lineage": "exp_integration",
+   "reads": "(a)-(c) data/experimental/processing/prediction_example_300 (experiment 300, delay 0) and spectrum.ft (ppm axis); (d),(e) data/experimental/integration/decays/pred_alanine, pred_histidine; (f),(g) data/experimental/integration/dispersion/*.csv"
+  },
+  {
+   "label": "Fig. 6",
+   "kind": "main",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_and_sigma_correlation",
+   "title": "Raw vs DL-corrected R1 at 30 ms and 150 ms stabilization delay (a, b) and their uncertainties sigma(R1) (c, d)",
+   "job": "fit_figures",
+   "file": "final_figure.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of the four fit sets, data/experimental/fitting/{210_predictions,300_predictions,raw_210,raw_300}/global_fit_summary/*.csv"
+  },
+  {
+   "label": "Fig. S5",
+   "kind": "si",
+   "group": "Experimental data: integration",
+   "name": "decays_alanine_Hbeta",
+   "title": "Field-dependent longitudinal relaxation of the H-beta proton of alanine: decay at every field",
+   "job": "exp_decays_pred",
+   "file": "decays_pred_alanine.svg",
+   "lineage": "exp_integration",
+   "reads": "data/experimental/integration/decays/pred_alanine/*.csv"
+  },
+  {
+   "label": "Fig. S6",
+   "kind": "si",
+   "group": "Experimental data: integration",
+   "name": "decays_histidine",
+   "title": "Field-dependent longitudinal relaxation (histidine window, 7.4-7.65 ppm): decay at every field",
+   "job": "exp_decays_pred",
+   "file": "decays_pred_histidine.svg",
+   "lineage": "exp_integration",
+   "reads": "data/experimental/integration/decays/pred_histidine/*.csv"
+  },
+  {
+   "label": "Fig. S7",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_profiles_150ms_raw_and_predicted",
+   "title": "Field-dependent R1 of every peak, 150 ms stabilization delay: raw (a) and reconstructed (b)",
+   "job": "fit_figures",
+   "file": "profiles_210_raw_and_predicted.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of raw_210 and 210_predictions"
+  },
+  {
+   "label": "Fig. S8",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_profiles_30ms_raw_and_predicted",
+   "title": "Field-dependent R1 of every peak, 30 ms stabilization delay: raw (a) and reconstructed (b)",
+   "job": "fit_figures",
+   "file": "profiles_300_raw_and_predicted.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of raw_300 and 300_predictions"
+  },
+  {
+   "label": "Fig. S9",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "decays_peaks8_9_raw_150ms",
+   "title": "Decay curves of peaks 8 and 9 at all fields, raw spectrum, 150 ms stabilization delay",
+   "job": "fit_decays_overview",
+   "file": "decays_all_fields_raw_210_region_3p90_4p20.svg",
+   "note": "Peaks 8 (tryptophan H-alpha, triplet 4.08 ppm) and 9 (histidine H-alpha, quartet 4.01 ppm), window region_3p90_4p20. As the original visalise.py draws it, the points are the model values A0*exp(-R1*tau) from the fit parameters, the lines are the mono-exponential fits from the R1 table; the measured per-delay amplitudes (per_delay_amplitudes.csv) are not drawn.",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/raw_210/<run>__exp_<n>_T<field>T__region_3p90_4p20_*/{fit_params.json, per_delay_amplitudes.csv} (29 fields), the R1 table of the set, config.json / config_raw.json"
+  },
+  {
+   "label": "Fig. S10",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "decays_peaks8_9_predicted_150ms",
+   "title": "Decay curves of peaks 8 and 9 at all fields, reconstructed spectrum, 150 ms stabilization delay",
+   "job": "fit_decays_overview",
+   "file": "decays_all_fields_210_predictions_region_3p90_4p20.svg",
+   "note": "Peaks 8 (tryptophan H-alpha, triplet 4.08 ppm) and 9 (histidine H-alpha, quartet 4.01 ppm), window region_3p90_4p20. As the original visalise.py draws it, the points are the model values A0*exp(-R1*tau) from the fit parameters, the lines are the mono-exponential fits from the R1 table; the measured per-delay amplitudes (per_delay_amplitudes.csv) are not drawn.",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/210_predictions/<run>__exp_<n>_T<field>T__region_3p90_4p20_*/{fit_params.json, per_delay_amplitudes.csv} (29 fields), the R1 table of the set, config.json / config_raw.json"
+  },
+  {
+   "label": "Fig. S11",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "decays_peaks8_9_raw_30ms",
+   "title": "Decay curves of peaks 8 and 9 at all fields, raw spectrum, 30 ms stabilization delay",
+   "job": "fit_decays_overview",
+   "file": "decays_all_fields_raw_300_region_3p90_4p20.svg",
+   "note": "Peaks 8 (tryptophan H-alpha, triplet 4.08 ppm) and 9 (histidine H-alpha, quartet 4.01 ppm), window region_3p90_4p20. As the original visalise.py draws it, the points are the model values A0*exp(-R1*tau) from the fit parameters, the lines are the mono-exponential fits from the R1 table; the measured per-delay amplitudes (per_delay_amplitudes.csv) are not drawn.",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/raw_300/<run>__exp_<n>_T<field>T__region_3p90_4p20_*/{fit_params.json, per_delay_amplitudes.csv} (29 fields), the R1 table of the set, config.json / config_raw.json"
+  },
+  {
+   "label": "Fig. S12",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "decays_peaks8_9_predicted_30ms",
+   "title": "Decay curves of peaks 8 and 9 at all fields, reconstructed spectrum, 30 ms stabilization delay",
+   "job": "fit_decays_overview",
+   "file": "decays_all_fields_300_predictions_region_3p90_4p20.svg",
+   "note": "Peaks 8 (tryptophan H-alpha, triplet 4.08 ppm) and 9 (histidine H-alpha, quartet 4.01 ppm), window region_3p90_4p20. As the original visalise.py draws it, the points are the model values A0*exp(-R1*tau) from the fit parameters, the lines are the mono-exponential fits from the R1 table; the measured per-delay amplitudes (per_delay_amplitudes.csv) are not drawn.",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/300_predictions/<run>__exp_<n>_T<field>T__region_3p90_4p20_*/{fit_params.json, per_delay_amplitudes.csv} (29 fields), the R1 table of the set, config.json / config_raw.json"
+  },
+  {
+   "label": "Fig. S13",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_per_peak_raw",
+   "title": "Peak-resolved R1 correlation 150 ms vs 30 ms, raw spectra",
+   "job": "fit_figures",
+   "file": "r1_correlation_supplementary_raw_per_peak.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of raw_210 and raw_300"
+  },
+  {
+   "label": "Fig. S14",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_per_peak_predicted",
+   "title": "Peak-resolved R1 correlation 150 ms vs 30 ms, predicted spectra",
+   "job": "fit_figures",
+   "file": "r1_correlation_supplementary_predicted_per_peak.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of 210_predictions and 300_predictions"
+  },
+  {
+   "label": "Fig. S15",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "sigma_R1_raw_and_predicted",
+   "title": "Fitted errors of R1 from the raw and reconstructed spectra",
+   "job": "fit_figures",
+   "file": "sigma_correlation_supplementary.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of the four fit sets"
+  },
+  {
+   "label": "Fig. S16",
+   "kind": "si",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_linear_loglog",
+   "title": "R1 correlation 150 ms vs 30 ms, linear and log-log, raw and predicted",
+   "job": "fit_figures",
+   "file": "r1_correlation_supplementary_raw_and_predicted_linear_loglog.svg",
+   "lineage": "exp_fits",
+   "reads": "R1 tables of the four fit sets"
+  },
+  {
+   "label": "Extra-01",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_correlation",
+   "title": "Fitted amplitudes, target vs predicted (correlation, MAE band)",
+   "job": "syn_statistics",
+   "file": "Amplitude_correlation.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-02",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_abs_error_vs_target",
+   "title": "Absolute amplitude error vs target (2D histogram)",
+   "job": "syn_statistics",
+   "file": "Amplitude_abs_error_2dhist.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-03",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_residual_histogram",
+   "title": "Amplitude residuals (histogram)",
+   "job": "syn_statistics",
+   "file": "Amplitude_residual_hist.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-04",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_residual_QQ",
+   "title": "QQ plot of the amplitude residuals",
+   "job": "syn_statistics",
+   "file": "Amplitude_qq.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-05",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_homoscedasticity",
+   "title": "Residual vs predicted amplitude (homoscedasticity)",
+   "job": "syn_statistics",
+   "file": "Amplitude_homoscedasticity.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-06",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_error_CDF",
+   "title": "Cumulative distribution of the absolute amplitude errors",
+   "job": "syn_statistics",
+   "file": "Amplitude_error_cdf.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-07",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "amplitude_Bland_Altman",
+   "title": "Bland-Altman plot of the amplitudes",
+   "job": "syn_statistics",
+   "file": "Amplitude_bland_altman.svg",
+   "lineage": "syn_stats",
+   "reads": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv (1000 spectra)"
+  },
+  {
+   "label": "Extra-08",
+   "kind": "extra",
+   "group": "Synthetic data",
+   "name": "single_spectrum",
+   "title": "One synthetic spectrum: HF and vibrated input, target, prediction, residual, sigma band",
+   "job": "syn_single",
+   "file": "single_spectrum_1.0.svg",
+   "lineage": "syn_mosaic",
+   "reads": "data/synthetic/single_spectrum/1.0"
+  },
+  {
+   "label": "Extra-09",
+   "kind": "extra",
+   "group": "Experimental data: integration",
+   "name": "NMRD_profile",
+   "title": "NMRD profile: R1 vs field, shuttled input vs ML",
+   "job": "exp_nmrd",
+   "file": "nmrd.svg",
+   "lineage": "exp_integration",
+   "reads": "data/experimental/integration/dispersion/*.csv"
+  },
+  {
+   "label": "Extra-10",
+   "kind": "extra",
+   "group": "Experimental data: integration",
+   "name": "decays_alanine_shuttled",
+   "title": "Decay curves of H-beta-alanine at all fields, shuttled input (no ML)",
+   "job": "exp_decays_raw",
+   "file": "decays_raw_alanine.svg",
+   "lineage": "exp_integration",
+   "reads": "data/experimental/integration/decays/raw_*/*.csv"
+  },
+  {
+   "label": "Extra-11",
+   "kind": "extra",
+   "group": "Experimental data: integration",
+   "name": "decays_histidine_shuttled",
+   "title": "Decay curves of the histidine window at all fields, shuttled input (no ML)",
+   "job": "exp_decays_raw",
+   "file": "decays_raw_histidine.svg",
+   "lineage": "exp_integration",
+   "reads": "data/experimental/integration/decays/raw_*/*.csv"
+  },
+  {
+   "label": "Extra-12",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_raw_and_predicted",
+   "title": "R1 correlation 210 vs 300: raw (a) and predicted (b)",
+   "job": "fit_figures",
+   "file": "r1_correlation_210_vs_300_raw_and_predicted.svg",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-13",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_raw_all_peaks",
+   "title": "R1 210 vs 300, raw fits, all peaks",
+   "job": "fit_figures",
+   "file": "r1_correlation_210_vs_300_raw_all_peaks.svg",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-14",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_raw_loglog_MPD_bands",
+   "title": "R1 210 vs 300, raw fits, log-log with MPD bands",
+   "job": "fit_figures",
+   "file": "r1_correlation_210_vs_300_raw_loglog_MPD_bands.svg",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-15",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_raw_per_peak",
+   "title": "R1 210 vs 300, raw fits, per peak (compact)",
+   "job": "fit_figures",
+   "file": "r1_correlation_210_vs_300_raw_per_peak.svg",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-16",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "R1_correlation_raw_residual_histogram",
+   "title": "R1 210 vs 300, raw fits, normalised residual histogram",
+   "job": "fit_figures",
+   "file": "r1_correlation_210_vs_300_raw_residual_histogram.svg",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-17",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "sigma_correlation_raw_and_predicted",
+   "title": "Correlation of the R1 fit errors sigma(R1): raw vs predicted, 4 cases",
+   "job": "fit_figures",
+   "file": "sigma_correlation_raw_and_predicted.svg",
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-18",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "decay_curves_all_fit_windows",
+   "title": "Decay curves of every peak of every fit window, all fields, all four fit sets (580 files)",
+   "job": "fit_decays",
+   "files": "*",
+   "bundle": true,
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  },
+  {
+   "label": "Extra-19",
+   "kind": "extra",
+   "group": "Experimental data: R1 fits",
+   "name": "decays_all_fields_all_windows",
+   "title": "Decay overview (all fields in one figure) for every fit window of the four fit sets (28 files)",
+   "job": "fit_decays_overview_all",
+   "files": "*",
+   "bundle": true,
+   "lineage": "exp_fits",
+   "reads": "data/experimental/fitting/ (R1 tables and fit folders)"
+  }
+ ],
+ "unavailable": [
+  {
+   "label": "Fig. 1",
+   "kind": "main",
+   "title": "Schematic overview of the workflow",
+   "reason": "drawn figure (not made by code)"
+  },
+  {
+   "label": "Fig. 2",
+   "kind": "main",
+   "title": "Training loss of the different architectures",
+   "reason": "not in this repository yet (needs the training loss logs)"
+  },
+  {
+   "label": "Fig. 5",
+   "kind": "main",
+   "title": "Global fits of overlapping peaks, triplet and quartet amplitudes and R1 dispersion",
+   "reason": "the original script is not part of this repository yet"
+  },
+  {
+   "label": "Fig. S1",
+   "kind": "si",
+   "title": "Architecture of JTF-WaveNet",
+   "reason": "drawn figure (not made by code)"
+  },
+  {
+   "label": "Fig. S2",
+   "kind": "si",
+   "title": "Vibration-induced phase modulation measured with a vector network analyzer",
+   "reason": "not in this repository yet (VNA measurement data)"
+  },
+  {
+   "label": "Fig. S3",
+   "kind": "si",
+   "title": "HRR pulse sequence",
+   "reason": "drawn figure (not made by code)"
+  },
+  {
+   "label": "Fig. S4",
+   "kind": "si",
+   "title": "Proton spectrum of the L-Ala / L-His / L-Trp / HSA mixture",
+   "reason": "not in this repository yet"
+  }
+ ],
+ "stages": {
+  "syn_generate": {
+   "title": "Simulate spectra with known peaks",
+   "command": "python analysis/synthetic/1_generate.py --n N   (settings: analysis/synthetic/generator_config.json)",
+   "status": "run",
+   "saved": "data/synthetic/spectra/ (results of the 1000 spectra of the paper: mse.txt and fit CSVs of every spectrum; folder 1.0 is complete)",
+   "note": "Draws new random spectra into a new run folder. The 1000 spectra of the paper are not re-created; their results are the saved files."
+  },
+  "syn_predict": {
+   "title": "Network prediction of every spectrum",
+   "command": "python analysis/synthetic/2_predict.py --run <run>   (needs the trained checkpoint)",
+   "status": "run",
+   "saved": "data/synthetic/spectra/*/mse.txt",
+   "note": "With the checkpoint ckpt-214 (sha256 of ckpt-214.index: 32ad96ddde674c3323473abef3521cdc6b1df5259c9e4d7ce568f05d9a2b9cd4; of ckpt-214.data-00000-of-00001: c9a4fbc42dcbb175290dca46e132c21677f9e9ff8ea94b5bb855bf8cf6a9e5ea) the package model reproduces the saved predictions of folder 1.0 exactly (max difference 0). The checkpoint itself is not in git."
+  },
+  "syn_fit": {
+   "title": "Fit the known peak model to prediction and target",
+   "command": "python analysis/synthetic/3_fit.py --run <run>",
+   "status": "run",
+   "saved": "data/synthetic/spectra/*/global_amp_corr.csv, global_r2_corr.csv",
+   "note": "Re-fitting folder 1.0 reproduces the saved CSVs to about 1e-16."
+  },
+  "syn_eval": {
+   "title": "Evaluate a batch of generated spectra (inputs, targets, predictions with sigma)",
+   "command": "python scripts/eval.py --stage stage2 --ckpt <checkpoints> ...   (needs the checkpoint)",
+   "status": "saved",
+   "saved": "data/synthetic/saved_runs/<run>/arrays/{inputs,targets,predictions}.npy (6 runs of 10 spectra)",
+   "note": "The saved arrays come from the original analysis; scripts/eval.py is the package version of that step."
+  },
+  "nmrpipe": {
+   "title": "Bruker raw data to phased FIDs (NMRPipe)",
+   "command": "bash analysis/experimental/1a_nmrpipe.sh FIRST LAST   (nmrpipe/fid.com, nmrpipe/process.com)",
+   "status": "not_in_repo",
+   "saved": null,
+   "note": "The raw Bruker data (data/raw/experimental/bruker/<n>/ser) and the phased FIDs (data/raw/experimental/, git-ignored, about 38 MB per sample) are not in the repository. The phase values (p0, p1) are set in nmrpipe/process.com (the example uses p0 = 25.2, p1 = -56.4); the values used for each experiment, and the experiment ranges of the 210-239 and 300-329 samples, are not recorded here (the range is set in analysis/config.json, processing -> experiments)."
+  },
+  "organize": {
+   "title": "Collect the phased FIDs as vd<exp>/fid_phased.fid",
+   "command": "python analysis/experimental/1b_organize_fids.py [--first N --last M]",
+   "status": "not_in_repo",
+   "saved": null,
+   "note": "Needs the phased FIDs (not in the repository)."
+  },
+  "predict_exp": {
+   "title": "Network output for every experiment and delay (pred_, nf_, sigma_)",
+   "command": "python analysis/experimental/2_predict.py   (needs the checkpoint in checkpoints/; writes a new folder outputs/experimental/predictions/<timestamp>/)",
+   "status": "saved",
+   "saved": "data/experimental/processing/predictions_all_fields/ (pred_ and nf_ of all 29 fields x 8 delays, from an earlier model version) and data/experimental/processing/prediction_example_300/ (experiment 300, delay 0, with sigma; same as the current 2_predict.py output)",
+   "note": "Verified: analysis/experimental/2_predict.py with checkpoints/ckpt-214 (the same checkpoint as in the synthetic analysis, sha256 of ckpt-214.index 32ad96ddde674c3323473abef3521cdc6b1df5259c9e4d7ce568f05d9a2b9cd4) reproduces data/experimental/processing/prediction_example_300 exactly (pred and sigma: max difference 0) from the local phased FIDs of experiment 300. The older predictions_all_fields (all 29 fields) come from an earlier model version (their predictions differ from ckpt-214 by up to 2.5, sigma by up to 96); the checkpoint that produced them is not recorded."
+  },
+  "integrate": {
+   "title": "Integrate the peaks, decay curves and R1 dispersion (alanine, histidine)",
+   "command": "cd analysis/experimental && python 3_integrate.py --predictions-dir ../../data/experimental/processing/predictions_all_fields",
+   "status": "run",
+   "saved": "data/experimental/integration/decays/, data/experimental/integration/dispersion/ (the saved results of the original analysis, drawn by the figures)",
+   "note": "Re-running on the saved predictions reproduces the saved R1 dispersion to 1-5 % (median 1-3 %), not exactly: the original windows and baselines were edited by hand over time.",
+   "rederive": [
+    "cd analysis/experimental",
+    "python 3_integrate.py --predictions-dir ../../data/experimental/processing/predictions_all_fields     # writes a NEW run folder and prints its path",
+    "python 5_plot_spectra_decays_r1.py --run <that run folder>     # draws the figure from the re-derived decays and dispersion instead of the saved ones"
+   ]
+  },
+  "peakfit": {
+   "title": "Peak-model fit per window and field (R1 of every peak), raw and predicted spectra",
+   "command": "original analysis script fitting.py (not in this repository) with config.json / config_raw.json (not part of the runnable pipeline)",
+   "status": "saved",
+   "saved": "data/experimental/fitting/ (R1 tables of the four fit sets, and the fit parameters of every window and field)",
+   "note": "Not re-run: its settings (input folders, run names) were edited by hand, so a new fit does not give the saved numbers. analysis/experimental/4_fit.py copies the saved results into a new run folder and says so."
+  },
+  "postprocess": {
+   "title": "Post-processing of some R1 tables (noise / error scaling)",
+   "command": "noise added to the saved 300 R1 table in the original analysis (scripts not in this repository; the result is the saved file)",
+   "status": "saved",
+   "saved": "data/experimental/fitting/300_predictions/.../r1_decay_fits_rp_fit_v10.csv (columns R1_fit_fixed, R1_fit_err_fixed)",
+   "note": "See 'About the fit results' in analysis/experimental/README.md."
+  }
+ },
+ "lineages": {
+  "syn_mosaic": [
+   "syn_generate",
+   "syn_predict",
+   "syn_fit",
+   "syn_eval"
+  ],
+  "syn_stats": [
+   "syn_generate",
+   "syn_predict",
+   "syn_fit"
+  ],
+  "exp_integration": [
+   "nmrpipe",
+   "organize",
+   "predict_exp",
+   "integrate"
+  ],
+  "exp_fits": [
+   "nmrpipe",
+   "organize",
+   "predict_exp",
+   "peakfit",
+   "postprocess"
+  ]
+ }
+}
