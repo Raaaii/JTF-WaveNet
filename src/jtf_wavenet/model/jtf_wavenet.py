@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Tuple
 
 from jtf_wavenet.losses.sbece import SmoothBinnedECE
-from jtf_wavenet.losses.xi_momenta import XiMomentaBase
+from jtf_wavenet.losses.xi_momenta_smooth import XiMomentaBase
 from jtf_wavenet.losses.baseline import BaselineSTD
 
 
