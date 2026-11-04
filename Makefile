@@ -5,9 +5,11 @@
 #   make train RUN=train/RUN_001 STAGE=stage1
 #   make train RUN=train/RUN_001 STAGE=stage2
 #   make eval STAGE=stage2 CKPT=checkpoints/stage2 BINNING=soft
-#   make exp_preprocess RUN_DIR=exp_data_predic
-#   make exp_predict RUN_DIR=exp_data_predic
-#   make exp_view RUN_DIR=exp_data_predic
+#   make exp_preprocess FIRST=300 LAST=328     (NMRPipe: Bruker -> phased FIDs)
+#   make exp_organize                          (phased FIDs -> organized folders)
+#   make exp_predict                           (network predictions)
+#   make exp_view                              (interactive viewer of the predictions)
+#   make figures                               (all main-text and SI figures from the shipped data)
 
 SHELL := /bin/bash
 
@@ -25,10 +27,12 @@ CKPT            ?= checkpoints/stage2
 BINNING         ?= soft
 OUTDIR          ?= runs/$(shell date +%Y-%m-%d_%H-%M-%S)
 
-# ---- Experimental pipeline ----
-RUN_DIR         ?= exp_data_predic
+# ---- Analysis (raw data -> figures), see analysis/README.md ----
+FIRST           ?= 300
+LAST            ?= 328
 
 .DEFAULT_GOAL := help
+.PHONY: help venv install eval train init-run exp_preprocess exp_organize exp_predict exp_view figures clean
 
 # -----------------------------
 # Helpers
@@ -54,11 +58,12 @@ help:
 	@echo "Evaluation:"
 	@echo "  make eval STAGE=stage2 CKPT=$(CKPT) BINNING=$(BINNING)"
 	@echo ""
-	@echo "Experimental data pipeline (exp_data_predic):"
-	@echo "  make exp_preprocess RUN_DIR=$(RUN_DIR)     Run run_preprocess.sh"
-	@echo "  make exp_organize   RUN_DIR=$(RUN_DIR)     Run organize_fids.py"
-	@echo "  make exp_predict    RUN_DIR=$(RUN_DIR)     Run predict_all.py"
-	@echo "  make exp_view       RUN_DIR=$(RUN_DIR)     Run plot_viewer.py"
+	@echo "Analysis (analysis/README.md):"
+	@echo "  make exp_preprocess FIRST=$(FIRST) LAST=$(LAST)   Stage 1a: NMRPipe, Bruker -> phased FIDs"
+	@echo "  make exp_organize                 Stage 1b: organize the phased FIDs"
+	@echo "  make exp_predict                  Stage 2: network predictions"
+	@echo "  make exp_view                     Interactive viewer of the predictions"
+	@echo "  make figures                      All main-text and SI figures (from the shipped data)"
 	@echo ""
 	@echo "Dev:"
 	@echo "  make format                   Run ruff format (if installed)"
@@ -132,20 +137,20 @@ eval:
 # Experimental data pipeline
 # -----------------------------
 exp_preprocess:
-	@echo "Running NMRPipe preprocessing in: $(RUN_DIR)"
-	@cd "$(RUN_DIR)" && bash run_preprocess.sh 2>&1 | tee preprocess.log
+	@echo "NMRPipe preprocessing of experiments $(FIRST)-$(LAST)"
+	@bash analysis/experimental/1a_nmrpipe.sh $(FIRST) $(LAST)
 
 exp_organize:
-	@echo "Organizing phased FIDs in: $(RUN_DIR)"
-	@cd "$(RUN_DIR)" && $(VENV_PY) organize_fids.py 2>&1 | tee organize_fids.log
+	@$(VENV_PY) analysis/experimental/1b_organize_fids.py
 
 exp_predict:
-	@echo "Predicting experimental data in: $(RUN_DIR)"
-	@cd "$(RUN_DIR)" && $(VENV_PY) predict_all.py 2>&1 | tee predict_all.log
+	@$(VENV_PY) analysis/experimental/2_predict.py
 
 exp_view:
-	@echo "Launching interactive viewer in: $(RUN_DIR)"
-	@cd "$(RUN_DIR)" && $(VENV_PY) plot_viewer.py
+	@$(VENV_PY) analysis/experimental/2_view_predictions.py
+
+figures:
+	@$(VENV_PY) analysis/figures/make_figures.py paper
 
 # -----------------------------
 # Dev tools (optional)
