@@ -13,7 +13,7 @@ Make the figures of the manuscript from the data shipped in this repository (no 
     python analysis/figures/make_figures.py Fig.6 S5 S13    # chosen figures: 'Fig. 6', 'Fig. S5', ... (spacing/case do not matter)
 
 Output: a NEW folder  outputs/figures/<timestamp>/  with  Main/  SI/  Extra/  inside, one SVG per figure named
-<label>__<name>.svg (e.g. FigS5__decays_alanine_Hbeta.svg), plus INDEX.md and index.csv. Nothing is overwritten.
+<label>__<name>.svg (e.g. FigS5__decays_alanine_Hbeta.svg), plus a short INDEX.md. Nothing is overwritten.
 
 The label (figure number in the manuscript) and Main/SI of every figure is set in figures.json.
 """
@@ -102,7 +102,6 @@ def snapshot():
 def run_job(name, job):
     """Run one pipeline command; return ({svg file name: path}, new output folders)."""
     before_dirs, before_svgs = snapshot()
-    print(f"  [run] {job['cwd']}$ python {' '.join(job['args'])}")
     r = subprocess.run([sys.executable, *job["args"]], cwd=REPO / job["cwd"], capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout[-1500:], r.stderr[-2500:], sep="\n")
@@ -218,7 +217,6 @@ def main():
 
     out = OUTPUTS / "figures" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     out.mkdir(parents=True)
-    print(f"[SAVE] {out}   ({len(figs)} figure(s))")
 
     rows, by_job = [], {}
     for f in figs:
@@ -246,26 +244,12 @@ def main():
 
     order = {f["label"]: i for i, f in enumerate(reg["figures"])}
     rows.sort(key=lambda r: order[r[0]["label"]])
-    with open(out / "index.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["label", "kind", "title", "file", "source_command", "note"])
-        for f, path in rows:
-            job = reg["jobs"][f["job"]]
-            w.writerow([f["label"], KIND_NAME[f["kind"]], f["title"], path,
-                        f"cd {job['cwd']} && python {' '.join(job['args'])}", f.get("note", "")])
-    md = ["# Figures", "", f"Made {datetime.now():%Y-%m-%d %H:%M} by `analysis/figures/make_figures.py` from the data in `data/`.", "",
-          "From raw data to each figure: `python analysis/figures/make_figures.py explain <label>` (or analysis/figures/PROVENANCE.md).", "",
-          "| Label | Main/SI | Title | File | Lineage |", "|---|---|---|---|---|"]
-    md += [f"| {f['label']} | {KIND_NAME[f['kind']]} | {f['title']} | `{p}` | {f['lineage']} |" for f, p in rows]
-    notes = [(f["label"], f["note"]) for f, _ in rows if f.get("note")]
-    if notes:
-        md += ["", "## Notes", ""] + [f"* **{l}**: {n}" for l, n in notes]
+    md = ["# Figures", "", "| Label | Main/SI | Title | File |", "|---|---|---|---|"]
+    md += [f"| {f['label']} | {KIND_NAME[f['kind']]} | {f['title']} | `{p}` |" for f, p in rows]
     if any(t in ("paper", "all", "main", "si") for t in (a.lower() for a in args.what)):
         md += ["", "## Not made by this repository (yet)", ""] + [f"* **{u['label']}** {u['title']}: {u['reason']}" for u in reg.get("unavailable", [])]
     (out / "INDEX.md").write_text("\n".join(md) + "\n")
-    if (HERE / "PROVENANCE.md").exists():
-        shutil.copy2(HERE / "PROVENANCE.md", out / "PROVENANCE.md")       # the chain from raw data to every figure
-    print(f"\nDone: {len(rows)} figure(s) in {out}\n      see INDEX.md for the list")
+    print(f"Done: {len(rows)} figure(s) in {out}")
 
 
 if __name__ == "__main__":
