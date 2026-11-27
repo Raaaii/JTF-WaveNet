@@ -11,13 +11,14 @@ Our spectra have no isolated peak, so the reference is only approximately a clea
 
 ## Approaches
 
-| Folder | Approach |
-|---|---|
-| `fiddle/` | classical FIDDLE: divide the FID by the kernel (amplitude and phase) |
-| `phase_only/` | remove only the phase of the kernel, amplitudes are never changed |
-| `rcrd/` | regularised version of FIDDLE (noise is damped by lambda0); `--variant complex` or `phase` |
-| `hf_ref/` | any of the four with the **line width taken from the high-field spectrum** (`--method fiddle\|phase_only\|rcrd_complex\|rcrd_phase`) |
-| `figures/` | side-by-side table and the SI figures of all approaches |
+
+| Folder        | Approach                                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `fiddle/`     | classical FIDDLE: divide the FID by the kernel (amplitude and phase)                                                             |
+| `phase_only/` | remove only the phase of the kernel, amplitudes are never changed                                                                |
+| `rcrd/`       | regularised version of FIDDLE (noise is damped by lambda0);`--variant complex` or `phase`                                        |
+| `hf_ref/`     | any of the four with the**line width taken from the high-field spectrum** (`--method fiddle|phase_only|rcrd_complex|rcrd_phase`) |
+| `figures/`    | side-by-side table and the SI figures of all approaches                                                                          |
 
 `common.py` holds the shared steps, the numerics are in `analysis/lib/deconvolution.py`.
 
@@ -25,13 +26,14 @@ Our spectra have no isolated peak, so the reference is only approximately a clea
 
 From the repository root. Each step saves into a **new** folder `outputs/deconvolution_methods/<approach>/` and, unless `--no-show` is given, also opens the plot. `--no-save` writes nothing.
 
-| Step | Command (in the approach folder) | What it does |
-|---|---|---|
-| 0 | `python 0_select_lambda.py` | RCRD only: choose lambda0 on the calibration experiments (300 to 309) |
-| 1 | `python 1_deconvolve.py` (and `--sample 210`) | corrects every FID of the 30 ms sample (150 ms sample with `--sample 210`); writes corrected FIDs, `report.csv`, `settings.json` |
-| 2 | `python 2_plot_one_fid.py --experiment 300 --delay 0` | one FID: reference, kernel, whole spectrum, two other peaks |
-| 3 | `python 3_check_other_peaks.py` | effect on peaks that were **not** used for the kernel (test experiments 310 to 328) |
-| 4 | `python 4_compare_210_300.py` | R1 of the 150 ms sample against the 30 ms sample, raw and corrected |
+
+| Step | Command (in the approach folder)                      | What it does                                                                                                                    |
+| ---- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `python 0_select_lambda.py`                           | RCRD only: choose lambda0 on the calibration experiments (300 to 309)                                                           |
+| 1    | `python 1_deconvolve.py` (and `--sample 210`)         | corrects every FID of the 30 ms sample (150 ms sample with`--sample 210`); writes corrected FIDs, `report.csv`, `settings.json` |
+| 2    | `python 2_plot_one_fid.py --experiment 300 --delay 0` | one FID: reference, kernel, whole spectrum, two other peaks                                                                     |
+| 3    | `python 3_check_other_peaks.py`                       | effect on peaks that were**not** used for the kernel (test experiments 310 to 328)                                              |
+| 4    | `python 4_compare_210_300.py`                         | R1 of the 150 ms sample against the 30 ms sample, raw and corrected                                                             |
 
 Everything for several approaches without windows (all eight take several hours):
 
@@ -42,27 +44,15 @@ bash analysis/deconvolution/run_all.sh fiddle phase_only     # only these (keys:
 
 Then the comparison, in `figures/` (all read the results of steps 1 to 4):
 
-| Script | Output |
-|---|---|
-| `1_summary_table.py` | all approaches side by side (check peaks, noise, R1 agreement) |
+
+| Script                             | Output                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `1_summary_table.py`               | all approaches side by side (check peaks, noise, R1 agreement)         |
 | `2_reference_and_kernel_figure.py` | SI figures A (reference line, kernel) and B (whole spectrum, baseline) |
-| `3_amplitude_correlation.py` | peak amplitudes, 150 ms against 30 ms sample |
-| `4_r1_correlation.py` | R1, 150 ms against 30 ms sample |
-| `5_sigma_isolated_overlapped.py` | sigma(R1) of Fig. 6c,d split into isolated and overlapped peaks |
+| `3_amplitude_correlation.py`       | peak amplitudes, 150 ms against 30 ms sample                           |
+| `4_r1_correlation.py`              | R1, 150 ms against 30 ms sample                                        |
+| `5_sigma_isolated_overlapped.py`   | sigma(R1) of Fig. 6c,d split into isolated and overlapped peaks        |
 
 ## Settings
 
 Only in `analysis/config.json`, section `deconvolution`: input folders and experiments, `reference_peak` (search range and window around it), `check_peaks` (judge the result, never used for a kernel), `snr_min` (the reference counts as reliable while it is above this many times the noise; the kernel fades to "no correction" beyond that), `methods` (settings of each approach), `calibration_experiments` / `test_experiments`, `compare` (R1 windows).
-
-## How to read the results
-
-* **Misfit** = how far a peak is from one ideal line (0 = perfect). Lower after the correction is better.
-* **Integral change** = corrected / raw - 1 of a peak that was not used for the kernel. The correction should change line shape, not intensity: a large systematic change is an error.
-* **R1 and amplitude agreement**: the 150 ms and 30 ms samples contain the same molecules at the same fields, so they should agree. This tests consistency, not the true R1.
-* Lambda0 and any other parameter are chosen on the calibration experiments only, never on the test ones. The code does not rank the approaches; read the `summary.txt` files.
-
-The corrected FIDs have the format and layout of the input, so they can be used as `fids_dir` (`processing` section of `config.json`) for `experimental/2_predict.py`.
-
-## Literature
-
-Morris, Barjat, Horne, *Prog. Nucl. Magn. Reson. Spectrosc.* 31, 197 (1997); Morris, *J. Magn. Reson.* 80, 547 (1988); Metz, Lam, Webb, *Concepts Magn. Reson.* 12, 21 (2000). RCRD is a combination made here, not a published algorithm.
