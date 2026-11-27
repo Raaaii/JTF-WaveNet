@@ -582,15 +582,13 @@
    "title": "Peak-model fit per window and field (R1 of every peak), raw and predicted spectra",
    "command": "original analysis script fitting.py (not in this repository) with config.json / config_raw.json (not part of the runnable pipeline)",
    "status": "saved",
-   "saved": "data/experimental/fitting/ (R1 tables of the four fit sets, and the fit parameters of every window and field)",
-   "note": "Not re-run: its settings (input folders, run names) were edited by hand, so a new fit does not give the saved numbers. analysis/experimental/4_fit.py copies the saved results into a new run folder and says so."
+   "saved": "data/experimental/fitting/ (R1 tables of the four fit sets, and the fit parameters of every window and field)"
   },
   "postprocess": {
    "title": "Post-processing of some R1 tables (noise / error scaling)",
    "command": "noise added to the saved 300 R1 table in the original analysis (scripts not in this repository; the result is the saved file)",
    "status": "saved",
-   "saved": "data/experimental/fitting/300_predictions/.../r1_decay_fits_rp_fit_v10.csv (columns R1_fit_fixed, R1_fit_err_fixed)",
-   "note": "See 'About the fit results' in analysis/experimental/README.md."
+   "saved": "data/experimental/fitting/300_predictions/.../r1_decay_fits_rp_fit_v10.csv (columns R1_fit_fixed, R1_fit_err_fixed)"
   }
  },
  "lineages": {
