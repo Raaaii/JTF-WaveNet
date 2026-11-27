@@ -26,7 +26,8 @@ def load_ppm_axis(fid_for_ppm: Path, points: int) -> np.ndarray:
     uc = ng.pipe.make_uc(dic, data)
     ppm = uc.ppm_scale()
     # We plot length 2*points (because we zero-pad to 2P in FT)
-    return np.linspace(ppm[0], ppm[-1], 2 * len(ppm))
+    # ascending ppm: the FT below (fftshift(fft)) runs from low to high frequency, so index 0 = lowest ppm
+    return np.linspace(min(ppm[0], ppm[-1]), max(ppm[0], ppm[-1]), 2 * len(ppm))
 
 
 # ----------------------------
@@ -220,8 +221,7 @@ def main():
 
         # --- Bottom: residual + ±sigma band ---
         ax_bot.set_xlabel("ppm")
-        ax_bot.set_ylabel("Residuals")
-        ax_bot.invert_xaxis()
+        ax_bot.set_ylabel("Residuals")   # x is shared with ax_top, which is already inverted (ppm runs right to left)
 
         residual = np.real(hf_ft) - np.real(pred_ft)
 
