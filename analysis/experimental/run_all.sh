@@ -1,6 +1,6 @@
 #!/bin/bash
 # Experimental analysis from the saved predictions to every figure, saved as SVG in a NEW run folder.
-# (Stages 1-2, NMRPipe and the network, need the raw data and the checkpoint; run them separately, see README.md.)
+# (Stages 1-2, NMRPipe and the network, need the raw data and the checkpoint; run them separately, see analysis/README.md.)
 #
 #   bash analysis/experimental/run_all.sh                          # 3 integrate (shipped predictions), 4 fit stage, 5 all plots
 #   bash analysis/experimental/run_all.sh final_figure profiles    # 4 fit stage + only these R1 figures
