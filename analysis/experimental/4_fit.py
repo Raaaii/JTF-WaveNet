@@ -6,9 +6,6 @@ The R1 fits of this analysis are the SAVED results of the published analysis (sh
 data/experimental/fitting/). This stage does NOT run a new fit: it copies those results, unchanged,
 into a NEW run folder and records exactly what was used. The figure scripts then read that run folder.
 
-Why no new fit: the peak-model fit (fitting.py of the original analysis, not in this repository) was run with settings that were edited
-by hand over time, so a new fit does not reproduce the saved numbers. See README.md ("About the fit results").
-
     python 4_fit.py                      # -> outputs/experimental/fitting/runs/<timestamp>/
     python 4_fit.py --results-dir <dir>  # use your own <set>/global_fit_summary/*.csv instead of the shipped ones
 """
