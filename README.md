@@ -1,245 +1,117 @@
-
 # JTF-WaveNet
 
-JTF-WaveNet is dual-domain (time adn fequency) deep learning model designed for processing complex-valued NMR (Nuclear Magnetic Resonance) spectra. It employs a WaveNet-inspired architecture to reconstruct high-quality spectra from paired inputs (e.g., high-field and low-field spectra) while providing per-point uncertainty estimates.
+A neural network that cleans up NMR spectra. It takes two spectra of the same sample, a clean high-field one (HF) and a low-field one that is distorted by sample vibration (NF), and returns a corrected spectrum **and** an uncertainty (σ) for every point. It works on the complex spectrum in both the time and the frequency domain, hence "JTF".
 
-## Overview
+This repository holds the model, the code to train it, and everything needed to reproduce the figures of the manuscript.
 
-JTF-WaveNet addresses the challenge of reconstructing NMR spectra affected by artifacts such as vibrations or low signal-to-noise ratios. The model takes paired complex-valued spectra as input and outputs:
-1. **Reconstructed Spectrum**: Artifacts corrected HRR spectrum.
-2. **Uncertainty Estimates**: Per-point standard deviation (σ) values that quantify the model's confidence in each prediction.
+## If you are a reviewer, start here
 
-The training process is divided into two stages to ensure stability and interpretability:
-- **Stage 1**: Trains the reconstruction (mean) branch using Mean Squared Error (MSE).
-- **Stage 2**: Trains the uncertainty branch while keeping the mean branch frozen, using uncertainty-aware loss functions.
+| You want to... | Do this | You need |
+|---|---|---|
+| **See every figure of the paper** | `python analysis/figures/make_figures.py paper` | just `pip install -e .` (about 1 minute) |
+| **Know where a figure's numbers come from** | `python analysis/figures/make_figures.py explain Fig.6` | same |
+| **Find the data** | open [`data/README.md`](data/README.md) | |
+| **Re-run the pipeline on the raw NMR data** | follow [`analysis/README.md`](analysis/README.md) | the checkpoint (see below) |
+| **Train the network yourself** | see "Training" at the bottom of this page | nothing, the training spectra are simulated |
 
-This approach enables physically meaningful uncertainty quantification, which is crucial for scientific applications requiring reliable error bounds.
+All results behind the figures are shipped in `data/`, so figures need no model and no raw data. Scripts never write into `data/`. Everything a script produces goes to a **new, time-stamped folder in `outputs/`**, so nothing you already have is ever overwritten.
 
-**Reproducing the manuscript figures or analysing your own data: see [Analysis](#analysis-from-raw-data-to-every-figure) and [`analysis/README.md`](analysis/README.md).**
+## What is where
 
-## Authors
-- [@Rajka Pejanovic](https://www.github.com/raaaii)
-- [@Lucas Siemons](https://www.github.com/l-siemons)
-
-
-## Badges
-
-Add badges from somewhere like: [shields.io](https://shields.io/)
-
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
-
-## Run Locally
-
-Clone the project
-
-```bash
-git clone https://github.com/your-repo/JTF-WaveNet.git
+```
+JTF-WaveNet/
+├── README.md               this page
+├── analysis/               every script that turns data into a figure (README inside)
+│   ├── config.json         the ONE config: all paths and settings
+│   ├── experimental/       real data:   NMRPipe -> network -> integrate -> fit -> plots
+│   ├── synthetic/          simulated:   generate -> network -> fit -> plots
+│   ├── deconvolution/      a non-ML comparison method (reference deconvolution)
+│   └── figures/            make_figures.py = one command for every figure
+├── data/                   all the data (README inside)
+│   ├── raw/                NMRPipe-processed FIDs of the experiments
+│   ├── experimental/       network arrays, integration and fit results
+│   └── synthetic/          results for the 1000 simulated spectra
+├── outputs/                whatever you run lands here (not in git)
+├── checkpoints/            trained network weights (not in git, about 7 GB)
+├── src/jtf_wavenet/        the model code
+├── train/  configs/        training runs and default settings
+└── scripts/                small sanity checks (look at the signal, model shapes, evaluate a checkpoint)
 ```
 
-Go to the project directory:
+## The experimental data in one picture
 
-```bash
-cd JTF-WaveNet
+Two samples were measured at **29 magnetic fields** each, with **8 relaxation delays** per field.
+Experiments **210 to 238** are the **150 ms** sample, **300 to 328** the **30 ms** sample. Experiment `210+k` and `300+k` share a field (list in `data/experimental/processing/fields.txt`).
+
 ```
-Create virtual environment adn activate it:
-   ```bash
-   # macOS/Linux
-   python3.10 -m venv .venv
-   source .venv/bin/activate
+Bruker data          data/raw/experimental/bruker/<n>/                      <- you add this (not shipped)
+   | bash analysis/experimental/1a_nmrpipe.sh 210 238        (NMRPipe scripts: analysis/experimental/nmrpipe/)
+   v
+phased FIDs          data/raw/experimental/phased_fids/<n>/fid_phased.fid
+   | python analysis/experimental/1b_organize_fids.py        (just copies them into one tidy layout)
+   v
+organized FIDs       data/raw/experimental/organized_fids_210_239/vd<n>/fid_phased.fid   + hf.fid   <- shipped
+                     data/raw/experimental/organized_fids_300-329/vd<n>/fid_phased.fid   + hf.fid
+   | python analysis/experimental/2_predict.py              (the network; needs checkpoints/)
+   v
+network arrays       hf_ nf_ pred_ sigma_   vd<n>_idx<0-7>.npy              <- shipped in data/experimental/processing/
+   | python analysis/experimental/3_integrate.py            (peak areas -> decays -> R1)
+   v
+R1 vs field          data/experimental/integration/   and   data/experimental/fitting/   <- shipped
+   | python analysis/figures/make_figures.py paper
+   v
+figures              outputs/figures/<date_time>/{Main,SI}/*.svg
+```
 
-   # Windows
-   py -3.10 -m venv .venv
-   .venv\Scripts\activate
-   ```
+The four arrays per experiment and delay: `hf` is the clean high-field spectrum, `nf` is the measured, vibration-distorted spectrum (the network input), `pred` is the network output and `sigma` its uncertainty. Every array is 4096 points × (real, imaginary), float32, in the frequency domain.
 
-Upgrade pip and install build tools:
+## Install
+
 ```bash
+git clone https://github.com/Raaaii/JTF-WaveNet.git && cd JTF-WaveNet
+python3.10 -m venv .venv && source .venv/bin/activate        # Windows: py -3.10 -m venv .venv ; .venv\Scripts\activate
 python -m pip install --upgrade pip setuptools wheel
+pip install -e .                                              # Apple Silicon: pip install -e ".[mac]"
+python -c "import jtf_wavenet; print('ok')"
 ```
 
-Install the package in editable mode:
+Optional extras: `".[dev]"`, `".[viz]"`, `".[ml]"`, `".[tracking]"`, `".[apps]"`.
 
-```bash
-pip install -e .
-```
-Verify the installation:
-   ```bash
-   python -c "import jtf_wavenet; print('JTF-WaveNet imported successfully')"
-   ```
+## The checkpoint (only needed to run the network yourself)
 
-For additional features, install optional dependencies:
+The trained weights are too big for git. Put the files directly in `checkpoints/`:
+`checkpoint`, `ckpt-214.index`, `ckpt-214.data-00000-of-00001` (ckpt-214 is the one behind all results; hashes are in `analysis/README.md`). A different folder can be set in `analysis/config.json` under `paths`.
 
-```bash
-# Development tools
-pip install -e ".[dev]"
+## Using the model on your own spectra
 
-# Visualization enhancements
-pip install -e ".[viz]"
+- **Input**: `[batch, 4096, 2, 2]` = points × (real, imaginary) × (HF spectrum, NF spectrum), normalised (`2_predict.py` does this for you).
+- **Output**: the corrected spectrum `[batch, 4096, 2]` and σ `[batch, 4096, 2]`. Both are in the frequency domain; apply an inverse FFT if you want the FID.
+- The easiest way is to put your NMRPipe-phased FIDs in the layout above and run `2_predict.py`.
 
-# Machine learning utilities
-pip install -e ".[ml]"
+## Training
 
-# Experiment tracking
-pip install -e ".[tracking]"
-
-# Web applications
-pip install -e ".[apps]"
-```
-For Apple Silicon Macs, use the macOS-specific TensorFlow build:
-
-```bash
-pip install -e ".[mac]"
-```
-
-
-## Usage
-### Input/Output Logic
-
-**Input**:
-- **Format**: Complex-valued numpy arrays or TensorFlow tensors
-- **Shape**: `[batch_size, time_points, 2, 2]` where:
-  - `time_points`: Number of spectral points (e.g., 4096)
-  - First `2`: Real and imaginary components
-  - Second `2`: Paired spectra (e.g., reference HF and HRR spectra)
-
-**Output**:
-- **Reconstructed Spectrum**: Shape `[batch_size, time_points, 2]` (real, imaginary)
-- **Uncertainty**: Shape `[batch_size, time_points, 2]` (σ_real, σ_imaginary)
-
-**Data Flow**:
-1. Load paired NMR spectra - process spectra in NMRPipe or any other software
-2. Preprocess (We need 2D arrays as input, NORMALIZATION)
-3. Feed to model for inference
-4. Post-process outputs (denormalize, apply IFFT (remember model's output is in frequncy domian))
-
-
-
-**Some "good to know" infos**
-We developed the testing scripts, all of them are in `scripts/` and can be used to visualise the singal, vibrations, to check the model shapes, hyperparametrs...! Again all of them are using `default_config.json` file but if you wish to evaluate your generator please define the path to your own `config.json`
-
-
-
-
-# Experimental data and the analysis of the manuscript
-
-Running the model on real NMR data, and everything that turns data into the figures of the manuscript, is in **`analysis/`**:
-
-```
-raw data (Bruker) -> NMRPipe -> phased FIDs -> network -> integration / fits -> figures
- 1a_nmrpipe.sh      1b_organize_fids.py    2_predict.py   3_integrate.py, 4_fit.py   5_plot_*.py
-```
-See [`analysis/README.md`](analysis/README.md) (overview), [`analysis/experimental/README.md`](analysis/experimental/README.md) (step by step: NMRPipe, normalisation, prediction, integration,
-fit results, plots) and [`analysis/synthetic/README.md`](analysis/synthetic/README.md). The model needs the data **normalised** (done inside `2_predict.py`).
-
-### Training a model (synthetic data)
-
-In case you want to use the model and train on new data (chage some parameters, or even modify the signal fucntion)
-
-Each training run lives in its own directory:
+Training uses simulated spectra, so no data is needed. Every run has its own folder:
 
 ```bash
 mkdir -p train/RUN_001
-```
-Expected structure:
-```bash
-train/RUN_001/
-  config.json
-  train.py
+cp configs/default_generator.json train/RUN_001/config.json     # ALL simulation settings live in this one file
+python train/RUN_001/train.py                                   # runs stage 1; edit main(stage="stage2") for stage 2
 ```
 
-Prepare the generator config
-```bash
-cp configs/default_generator.json train/RUN_001/config.json
-  ```
-All synthetic data generation parameters are defined only in this JSON file:
+- **Stage 1** trains the corrected spectrum with a mean-squared-error loss. **Stage 2** freezes that and trains the uncertainty branch.
+- Outputs (checkpoints, logs) are written inside `train/RUN_001/outputs/`.
+- Nothing numeric is hard-coded in `src/`; peak numbers, vibration, noise, windowing and baseline are all in the JSON.
+- To evaluate a checkpoint on freshly simulated spectra: `python scripts/eval.py --stage stage2 --binning soft --ckpt checkpoints/stage2 --output_dir runs/<name>` (all options are listed at the bottom of `scripts/eval.py`).
 
-spectrum – points, field strength, spectral width, echo times
+## Authors, citation, license
 
-peaks – number of peaks and all parameter distributions
-
-vibration – vibration amplitudes, frequencies, relaxation
-
-acquisition – noise, water peak, windowing, baseline (if enabled)
-
-⚠️ No numeric parameters are hard-coded in src/.
-
-### Run the training
-```bash
-python3 train/RUN_001/train.py
-```
-Be carefull - It will automatically run the `stage1` training but you can config it (easy, easy) to run  `stage2` by just changing it in main!
-
-```bash
-if __name__ == "__main__":
-    # options: "stage1", "stage2"
-    main(stage="stage2")
-```
-
-### Outputs
-
-All outputs are written inside the run folder.
-```bash
-train/RUN_001/outputs/
-  checkpoints/
-  final_net_stage1.txt
-  final_net_stage2.txt
-  learning_rate_log.csv
-```
-Each run is fully self-contained.
-
-
-### Use of evaluation script
-We provide the `eval.py` script that you can find in `scripts/` that calls the model, reads the checkpoints, geenrates new data, and outputs the predictions (in case you want to see some examples). 
-This script can be used for your own data - just define new checkpoints path, config path (where you define all values useed in your new geenrator)
-
-Evaluate trained models using the evaluation script:
-
-```bash
-python scripts/eval_model.py \
-    --stage stage2 \
-    --binning soft \
-    --ckpt checkpoints/stage2 \
-    --output_dir runs/$(date +%Y-%m-%d_%H-%M-%S)
-```
-
-**Command-line Arguments**:
-- `--stage`: Model stage to evaluate (`stage1` or `stage2`)
-- `--binning`: Binning method for uncertainty calibration (`soft` or `hard`)
-- `--ckpt`: Path to model checkpoint directory
-- `--output_dir`: Directory to save evaluation results
-
-There is list of arguments and defaults are all listed at the end of the `eval.py` script (HAVE A LOOK!!! 🫵)
-## Analysis: from raw data to every figure
-
-The `analysis/` folder turns data into the manuscript figures (synthetic and experimental). Our final results are shipped in `data/`, so the figures need no
-model, checkpoint or raw data:
-
-```bash
-pip install -e .
-python analysis/figures/make_figures.py list      # every figure, with its manuscript number (Fig. 3, Fig. S5, ...)
-python analysis/figures/make_figures.py paper     # draw all main-text and SI figures -> outputs/figures/<date_time>/{Main,SI}/*.svg
-```
-
-To **analyse your own data** (NMRPipe processing, network prediction, integration, fitting, plots) follow
-**[`analysis/README.md`](analysis/README.md)**: it has step-by-step commands, where to put the checkpoint, and what is saved where.
-Every run writes a new folder in `outputs/`; the shipped results in `data/` are never overwritten.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-## Citation
-If you use JTF-WaveNet in your research, please cite:
+[Rajka Pejanovic](https://www.github.com/raaaii) and [Lucas Siemons](https://www.github.com/l-siemons). MIT License.
 
 ```bibtex
 @software{jtf_wavenet,
-  title = {Joint time-frequency WaveNet architecture for signal processing: application to vibration artifact suppression in high resolution relaxometry experiments},
-  author = {R. Pejanovic, L. Siemons, A. Ruda, V. Thalakottoor, G. Bouvignies, P. Pelupessy, J. A.
-Villanueva-Garibay, D. F. Hansen, and F. Ferrage},
-  year = {2026},
-  url = {https://github.com/Raaaii/JTF-WaveNet}
+  title  = {Joint time-frequency WaveNet architecture for signal processing: application to vibration artifact suppression in high resolution relaxometry experiments},
+  author = {R. Pejanovic, L. Siemons, A. Ruda, V. Thalakottoor, G. Bouvignies, P. Pelupessy, J. A. Villanueva-Garibay, D. F. Hansen, and F. Ferrage},
+  year   = {2026},
+  url    = {https://github.com/Raaaii/JTF-WaveNet}
 }
 ```
