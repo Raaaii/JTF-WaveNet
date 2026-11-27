@@ -181,5 +181,178 @@
       "predicted_30ms_v1": "300_predictions/global_fit_summary/r1_decay_fits_rp_fit_v1.csv",
       "predicted_30ms_fix": "300_predictions/global_fit_summary/r1_decay_fits_rp_fit_v10_1.csv"
     }
+  },
+  "deconvolution": {
+    "_readme": "Reference deconvolution (analysis/deconvolution/). Input FIDs, the reference peak (7.06 ppm singlet, the only reference), peaks used only to judge the result (check_peaks), the settings of each approach (methods), and the R1 windows (compare). Calibration experiments choose RCRD lambda0, test experiments are never used for that. Results: out_dir.",
+    "fids_dir": "{data}/raw/experimental/organized_fids_300-329",
+    "fids_dir_210": "{data}/raw/experimental/organized_fids_210_239",
+    "fid_name": "fid_phased.fid",
+    "hf_file": "hf.fid",
+    "experiments": [
+      300,
+      328
+    ],
+    "experiments_210": [
+      210,
+      238
+    ],
+    "out_dir": "{outputs}/deconvolution_methods",
+    "reference_peak": {
+      "search_ppm": [
+        7.03,
+        7.09
+      ],
+      "half_width_ppm": 0.05,
+      "doublet": false
+    },
+    "hf_reference": {
+      "window_half_width_ppm": 0.02
+    },
+    "check_peaks": {
+      "singlet_7p79": {
+        "search_ppm": [
+          7.7,
+          7.85
+        ],
+        "half_width_ppm": 0.02,
+        "doublet": false
+      },
+      "singlet_7p31": {
+        "search_ppm": [
+          7.28,
+          7.34
+        ],
+        "half_width_ppm": 0.025,
+        "doublet": false
+      },
+      "alanine_doublet_1p47": {
+        "search_ppm": [
+          1.44,
+          1.5
+        ],
+        "half_width_ppm": 0.1,
+        "doublet": true
+      }
+    },
+    "selection_peaks": [
+      "singlet_7p79",
+      "singlet_7p31"
+    ],
+    "noise_region_ppm": [
+      5.5,
+      6.5
+    ],
+    "snr_min": 5.0,
+    "snr_warn": 20.0,
+    "misfit_warn": 0.3,
+    "edge_warn": 0.1,
+    "target_broadening_hz": 0.0,
+    "calibration_experiments": [
+      300,
+      309
+    ],
+    "test_experiments": [
+      310,
+      328
+    ],
+    "intensity_tolerance": 0.05,
+    "methods": {
+      "fiddle": {
+        "floor_fraction": 0.02,
+        "max_gain": 5.0,
+        "taper": true
+      },
+      "phase_only": {
+        "smoothing": null,
+        "remove_constant": true,
+        "remove_linear": true,
+        "taper": true
+      },
+      "rcrd": {
+        "lambda0": "auto",
+        "lambda_grid": [
+          0.0,
+          0.001,
+          0.003,
+          0.01,
+          0.03,
+          0.1,
+          0.3,
+          1.0
+        ],
+        "kappa": 1.0,
+        "max_gain": 5.0,
+        "taper": true
+      }
+    },
+    "compare": {
+      "_readme": "R1 and amplitudes of the 150 ms sample (210...) against the 30 ms sample (300...), same integration for all. windows: ppm ranges; baseline_fraction: share of the window at each end used for the straight baseline; delay times come from the 'integration' section.",
+      "windows": {
+        "doublet_1p51": [
+          1.3,
+          1.8
+        ],
+        "aliphatic_3p10_3p55": [
+          3.1,
+          3.55
+        ],
+        "quartet_3p77_region_3p67_3p84": [
+          3.67,
+          3.93
+        ],
+        "quartet_3p81": [
+          3.77,
+          3.85
+        ],
+        "region_3p90_4p20": [
+          3.8,
+          4.2
+        ],
+        "singlet_7p09": [
+          7.03,
+          7.15
+        ],
+        "aromatic_7p15_7p40": [
+          7.15,
+          7.4
+        ],
+        "doublet_7p55_7p57": [
+          7.4,
+          7.7
+        ],
+        "aromatic_7p62_7p88": [
+          7.62,
+          7.88
+        ]
+      },
+      "baseline_fraction": 0.1,
+      "peaks": {
+        "_readme": "Steps 8 and 9, metric 'amplitude': the amplitude (at t = 0) of an ideal line fitted to each of these isolated peaks (same fit as the reference / check peak: largest peak in search_ppm, cut out +- half_width_ppm).",
+        "alanine_doublet_1p47": {
+          "search_ppm": [
+            1.44,
+            1.5
+          ],
+          "half_width_ppm": 0.1,
+          "doublet": true
+        },
+        "singlet_7p06": {
+          "search_ppm": [
+            7.03,
+            7.09
+          ],
+          "half_width_ppm": 0.05,
+          "doublet": false
+        },
+        "singlet_7p79": {
+          "search_ppm": [
+            7.7,
+            7.85
+          ],
+          "half_width_ppm": 0.02,
+          "doublet": false
+        }
+      }
+    }
   }
 }
