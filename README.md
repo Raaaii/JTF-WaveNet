@@ -4,19 +4,7 @@ A neural network that cleans up NMR spectra. It takes two spectra of the same sa
 
 This repository holds the model, the code to train it, and everything needed to reproduce the figures of the manuscript.
 
-## If you are a reviewer, start here
-
-| You want to... | Do this | You need |
-|---|---|---|
-| **See every figure of the paper** | `python analysis/figures/make_figures.py paper` | just `pip install -e .` (about 1 minute) |
-| **Know where a figure's numbers come from** | `python analysis/figures/make_figures.py explain Fig.6` | same |
-| **Find the data** | open [`data/README.md`](data/README.md) | |
-| **Re-run the pipeline on the raw NMR data** | follow [`analysis/README.md`](analysis/README.md) | the checkpoint (see below) |
-| **Train the network yourself** | see "Training" at the bottom of this page | nothing, the training spectra are simulated |
-
-All results behind the figures are shipped in `data/`, so figures need no model and no raw data. Scripts never write into `data/`. Everything a script produces goes to a **new, time-stamped folder in `outputs/`**, so nothing you already have is ever overwritten.
-
-## What is where
+# What is where
 
 ```
 JTF-WaveNet/
