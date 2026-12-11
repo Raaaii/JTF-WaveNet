@@ -1,6 +1,6 @@
 # JTF-WaveNet
 
-A neural network that cleans up NMR spectra. It takes two spectra of the same sample, a clean high-field one (HF) and a low-field one that is distorted by sample vibration (NF), and returns a corrected spectrum **and** an uncertainty (σ) for every point. It works on the complex spectrum in both the time and the frequency domain, hence "JTF".
+A neural network that removes motor induced vibration artefacts from high resolution relaxometry experiments. It takes two spectra of the same sample, a clean high-field one (HF) and a low-field one that is distorted by sample vibration (NF), and returns a corrected spectrum **and** an pointwise uncertainties (σ). It works on the complex spectrum in both the time and the frequency domain, hence "JTF".
 
 This repository holds the model, the code to train it, and everything needed to reproduce the figures of the manuscript.
 
@@ -26,11 +26,13 @@ JTF-WaveNet/
 └── scripts/                small sanity checks (look at the signal, model shapes, evaluate a checkpoint)
 ```
 
-## The experimental data in one picture
+## The data in one picture
 
-Two samples were measured at **29 magnetic fields** each, with **8 relaxation delays** per field.
-Experiments **210 to 238** are the **150 ms** sample, **300 to 328** the **30 ms** sample. Experiment `210+k` and `300+k` share a field (list in `data/experimental/processing/fields.txt`).
+Two sets of experiments were measured at **29 magnetic fields** each, with **8 relaxation delays** per field. The experiments and the model weights are available at the following zenodo repository: `https://zenodo.org/records/21509100`
 
+Experiments **210 to 238** are recorded using a **150 ms** stabalisation delay, and experiments **300 to 328** are recorded with a **30 ms** stabalisation delay. Experiment `210+k` and `300+k` share the same set of fields listed in `data/experimental/processing/fields.txt`.
+
+To process the data take the following steps:
 ```
 Bruker data          data/raw/experimental/bruker/<n>/                      <- you add this (not shipped)
    | bash analysis/experimental/1a_nmrpipe.sh 210 238        (NMRPipe scripts: analysis/experimental/nmrpipe/)
@@ -51,7 +53,13 @@ R1 vs field          data/experimental/integration/   and   data/experimental/fi
 figures              outputs/figures/<date_time>/{Main,SI}/*.svg
 ```
 
-The four arrays per experiment and delay: `hf` is the clean high-field spectrum, `nf` is the measured, vibration-distorted spectrum (the network input), `pred` is the network output and `sigma` its uncertainty. Every array is 4096 points × (real, imaginary), float32, in the frequency domain.
+There are four arrays per field per delay: 
+- `hf` is the clean high-field spectrum
+- `nf` is the measured, vibration-distorted spectrum (the network input)
+- `pred` is the network output
+- `sigma` its uncertainty. 
+
+Every array is 4096 points × (real, imaginary) and float32, in the frequency domain.
 
 ## Install
 
