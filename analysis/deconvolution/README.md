@@ -7,7 +7,8 @@ The vibration distorts every line of the spectrum in the same way. Reference dec
 3. **kernel** = `measured / ideal` = what the vibration did to that peak
 4. correct the **whole FID** with the kernel
 
-Our spectra have no isolated peak, so the reference is only approximately a clean line (misfit 15 to 20 %) and only reliable for about the first 0.2 s of the 2.4 s FID. This folder tests how far the method gets anyway. Input: the organized experimental FIDs (never changed).
+Our spectra have no isolated peaks. We found in our case it is only reliable for about the first 0.2 s of the 2.4 s FID.
+Input: the organized experimental FIDs (never changed).
 
 ## Approaches
 
@@ -15,7 +16,7 @@ Our spectra have no isolated peak, so the reference is only approximately a clea
 | Folder        | Approach                                                                                                                         |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `fiddle/`     | classical FIDDLE: divide the FID by the kernel (amplitude and phase)                                                             |
-| `phase_only/` | remove only the phase of the kernel, amplitudes are never changed                                                                |
+| `phase_only/` | remove only the phase of the kernel, amplitudes are unchanged                                                                |
 | `rcrd/`       | regularised version of FIDDLE (noise is damped by lambda0);`--variant complex` or `phase`                                        |
 | `hf_ref/`     | any of the four with the**line width taken from the high-field spectrum** (`--method fiddle|phase_only|rcrd_complex|rcrd_phase`) |
 | `figures/`    | side-by-side table and the SI figures of all approaches                                                                          |
@@ -23,6 +24,8 @@ Our spectra have no isolated peak, so the reference is only approximately a clea
 `common.py` holds the shared steps, the numerics are in `analysis/lib/deconvolution.py`.
 
 ## Run
+
+The easiesy way to run all the analysis is with `bash run_all.sh`. Otherwise use the following steps:
 
 From the repository root. Each step saves into a **new** folder `outputs/deconvolution_methods/<approach>/` and, unless `--no-show` is given, also opens the plot. `--no-save` writes nothing.
 
