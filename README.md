@@ -28,7 +28,7 @@ JTF-WaveNet/
 
 ## The data in one picture
 
-Two sets of experiments were measured at **29 magnetic fields** each, with **8 relaxation delays** per field. The experiments and the model weights are available at the following zenodo repository: `https://zenodo.org/records/21509100`
+Two sets of experiments were measured at **29 magnetic fields** each, with **8 relaxation delays** per field. The experiments and the model weights are available at the following zenodo repository: `https://zenodo.org/records/25373687`
 
 Experiments **210 to 238** are recorded using a **150 ms** stabalisation delay, and experiments **300 to 328** are recorded with a **30 ms** stabalisation delay. Experiment `210+k` and `300+k` share the same set of fields listed in `data/experimental/processing/fields.txt`.
 
