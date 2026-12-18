@@ -5,6 +5,14 @@
 # Approaches: fiddle phase_only rcrd_complex rcrd_phase  and the same with _hf (line width from the high-field spectrum).
 set -e
 cd "$(dirname "$0")"
+# the input FIDs (organized FIDs + hf.fid) come from Zenodo; fetched once if missing
+for D in organized_fids_300-329 organized_fids_210_239; do
+  if [ ! -f ../../data/raw/experimental/$D/hf.fid ]; then
+    echo "Input FIDs not found, downloading them from Zenodo (76 MB) ..."
+    python ../../scripts/download_zenodo_data.py fids
+    break
+  fi
+done
 KEYS=${@:-fiddle phase_only rcrd_complex rcrd_phase fiddle_hf phase_only_hf rcrd_complex_hf rcrd_phase_hf}
 for K in $KEYS; do
   case $K in

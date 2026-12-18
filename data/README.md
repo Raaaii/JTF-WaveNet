@@ -4,7 +4,7 @@ This is the only place with data. Scripts read from here and never write to it; 
 
 ```
 data/
-├── raw/experimental/                       NMRPipe-processed FIDs (too large to live in git)
+├── raw/experimental/                       NMRPipe-processed FIDs (not in git: `python scripts/download_zenodo_data.py fids` fetches the organized FIDs from Zenodo)
 │   ├── organized_fids_210_239/             150 ms sample: vd210 ... vd238, each with fid_phased.fid, plus hf.fid
 │   ├── organized_fids_300-329/             30 ms sample:  vd300 ... vd328, each with fid_phased.fid, plus hf.fid
 │   ├── bruker/<n>/                         only if you add the Bruker folders (input of 1a_nmrpipe.sh)

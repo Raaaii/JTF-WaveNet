@@ -33,14 +33,15 @@ Two sets of experiments were measured at **29 magnetic fields** each, with **8 r
 Experiments **210 to 238** are recorded using a **150 ms** stabalisation delay, and experiments **300 to 328** are recorded with a **30 ms** stabalisation delay. Experiment `210+k` and `300+k` share the same set of fields listed in `data/experimental/processing/fields.txt`.
 
 To process the data take the following steps:
+
 ```
-Bruker data          data/raw/experimental/bruker/<n>/                      <- you add this (not shipped)
+Bruker data          data/raw/experimental/bruker/<n>/                      <- scripts/download_zenodo_data.py bruker (not in git)
    | bash analysis/experimental/1a_nmrpipe.sh 210 238        (NMRPipe scripts: analysis/experimental/nmrpipe/)
    v
 phased FIDs          data/raw/experimental/phased_fids/<n>/fid_phased.fid
    | python analysis/experimental/1b_organize_fids.py        (just copies them into one tidy layout)
    v
-organized FIDs       data/raw/experimental/organized_fids_210_239/vd<n>/fid_phased.fid   + hf.fid   <- shipped
+organized FIDs       data/raw/experimental/organized_fids_210_239/vd<n>/fid_phased.fid   + hf.fid   <- scripts/download_zenodo_data.py fids
                      data/raw/experimental/organized_fids_300-329/vd<n>/fid_phased.fid   + hf.fid
    | python analysis/experimental/2_predict.py              (the network; needs checkpoints/)
    v
@@ -53,11 +54,12 @@ R1 vs field          data/experimental/integration/   and   data/experimental/fi
 figures              outputs/figures/<date_time>/{Main,SI}/*.svg
 ```
 
-There are four arrays per field per delay: 
+There are four arrays per field per delay:
+
 - `hf` is the clean high-field spectrum
 - `nf` is the measured, vibration-distorted spectrum (the network input)
 - `pred` is the network output
-- `sigma` its uncertainty. 
+- `sigma` its uncertainty.
 
 Every array is 4096 points × (real, imaginary) and float32, in the frequency domain.
 
@@ -73,9 +75,33 @@ python -c "import jtf_wavenet; print('ok')"
 
 Optional extras: `".[dev]"`, `".[viz]"`, `".[ml]"`, `".[tracking]"`, `".[apps]"`.
 
+## Reproduce everything
+
+
+After the install above, run from the repository root. Everything is written to new time-stamped folders in `outputs/`; `data/` is never modified.
+
+
+| # | Command                                         | Gives you                                                                                                                                                          | Needs                                                                                       |
+| - | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| 1 | `python analysis/figures/make_figures.py paper` | every main-text and SI figure, from the shipped results                                                                                                            | nothing else                                                                                |
+| 2 | `bash analysis/experimental/run_all.sh`         | experimental fit stage and all R1 / decay figures                                                                                                                  | nothing else (shipped network arrays)                                                       |
+| 3 | `bash analysis/deconvolution/run_all.sh`        | the reference-deconvolution comparison (8 approaches, then the SI figures;**several hours**). Pass names to run only some, e.g. `... run_all.sh fiddle phase_only` | the organized FIDs (76 MB); `run_all.sh` downloads them from Zenodo on first run |
+| 4 | `N=500 bash analysis/synthetic/run_all.sh`      | new simulated spectra, network prediction, fits, Fig. 3 statistics                                                                                                 | the checkpoint (below)                                                                      |
+
+Steps 1 and 2 need nothing but the clone; step 3 downloads its input from Zenodo. Only step 4, and re-running the network on the experimental FIDs (`2_predict.py`), need the model weights. To rebuild the FIDs from the raw Bruker data (steps 1a and 1b above, needs NMRPipe), fetch the Bruker folders first:
+
+```bash
+python scripts/download_zenodo_data.py --list          # what the Zenodo record contains
+python scripts/download_zenodo_data.py fids            # organized FIDs + hf.fid (76 MB) -> data/raw/experimental/organized_fids_*/
+python scripts/download_zenodo_data.py bruker          # raw Bruker folders (135 MB) -> data/raw/experimental/bruker/<n>/
+python scripts/download_zenodo_data.py checkpoint --ckpt 214   # model weights -> checkpoints/ (see "The checkpoint")
+```
+
+The script downloads only what you ask for (not the whole 7.4 GB zip) and puts it where the scripts expect it.
+
 ## The checkpoint (only needed to run the network yourself)
 
-The trained weights are too big for git. Put the files directly in `checkpoints/`:
+The trained weights are too big for git. They are in the Zenodo record; `python scripts/download_zenodo_data.py checkpoint --ckpt <N>` puts one into `checkpoints/` (`--list` shows the available numbers). Or put the files directly in `checkpoints/`:
 `checkpoint`, `ckpt-214.index`, `ckpt-214.data-00000-of-00001` (ckpt-214 is the one behind all results; hashes are in `analysis/README.md`). A different folder can be set in `analysis/config.json` under `paths`.
 
 ## Using the model on your own spectra
