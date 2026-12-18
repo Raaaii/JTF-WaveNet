@@ -10,6 +10,6 @@ python 1_generate.py --n "$N"                                    # 1) new run fo
 RUN=$(ls -d "$(python -c 'import sys; sys.path.insert(0, ".."); from lib.common import load_cfg; print(load_cfg("synthetic")["runs_dir"])')"/*/ | tail -1)
 python 2_predict.py --run "$RUN"                                 # 2) model predictions (needs the checkpoint)
 python 3_fit.py --run "$RUN"                                     # 3) group + global fits
-python 4_plot_statistics.py --run "$RUN"                         # 4) statistics
-python 4_plot_mosaic.py --run "$RUN"                             #    5-panel figure
+python 4_plot_statistics.py --run "$RUN" --save --no-show                       # 4) statistics
+python 4_plot_mosaic.py --run "$RUN" --save --no-show                           #    5-panel figure
 echo "Done. Everything is in $RUN"
