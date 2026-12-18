@@ -194,7 +194,6 @@ def step2_plot_one(method: str):
     if args.no_show:
         matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-
     style(plt)
     key, cfg = method_key(method, args), config(args)
     _, data, axis = read_fids(Path(cfg["fids_dir"]) / f"vd{args.experiment}" / cfg["fid_name"])
